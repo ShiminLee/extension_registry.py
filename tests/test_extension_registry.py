@@ -172,6 +172,34 @@ def test_get():
     }
 
 
+def test_get_latest():
+    obj = ExtensionRegistry(
+        """Id,Date,Version,Base URL,Download URL
+lots,,master,https://example.com/master/,
+lots,2024-03-01,v1.1.11,https://example.com/v1.1.11/,
+lots,2024-01-01,v1.1.5,https://example.com/v1.1.5/,
+location,2024-04-01,v1.1.12,https://example.com/location/,
+""",
+        extensions_data,
+    )
+
+    assert obj.get_latest("lots") is obj.get(id="lots", version="v1.1.11")
+    assert obj.get(id="lots").version == "master"
+
+
+def test_get_latest_without_dated_versions():
+    obj = ExtensionRegistry("Id,Date,Version,Base URL,Download URL\nlots,,master,https://example.com/master/,")
+
+    assert obj.get_latest("lots") is obj.get(id="lots")
+
+
+def test_get_latest_no_match():
+    obj = ExtensionRegistry(extension_versions_data)
+
+    with pytest.raises(DoesNotExist, match="nonexistent"):
+        obj.get_latest("nonexistent")
+
+
 def test_get_from_url():
     obj = ExtensionRegistry(extension_versions_data)
     url = "https://raw.githubusercontent.com/open-contracting-extensions/ocds_lots_extension/v1.1.3/extension.json"

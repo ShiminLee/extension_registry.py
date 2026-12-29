@@ -32,12 +32,13 @@ See additional details in :doc:`extension_version`.
 
 import csv
 from io import StringIO
+from operator import attrgetter
 from urllib.parse import urlsplit
 
 from ocdsextensionregistry.exceptions import DoesNotExist, MissingExtensionMetadata
 from ocdsextensionregistry.extension import Extension
 from ocdsextensionregistry.extension_version import ExtensionVersion
-from ocdsextensionregistry.util import _resolve
+from ocdsextensionregistry.util import _resolve, get_latest_version
 
 
 class ExtensionRegistry:
@@ -92,6 +93,24 @@ class ExtensionRegistry:
             raise DoesNotExist(f"Extension version matching {kwargs!r} does not exist.") from e
         except AttributeError as e:
             self._handle_attribute_error(e)
+
+    def get_latest(self, extension_id):
+        """
+        Return the most recently dated version of the extension with the given ID.
+
+        If no version has a date, use :func:`~ocdsextensionregistry.util.get_latest_version` to select a branch.
+
+        :raises DoesNotExist: if the extension ID is not in the registry
+        :raises UnknownLatestVersion: if the latest undated version can't be determined
+        """
+        versions = self.filter(id=extension_id)
+        if not versions:
+            raise DoesNotExist(f"Extension {extension_id!r} does not exist.")
+
+        dated = [version for version in versions if version.date]
+        if dated:
+            return max(dated, key=attrgetter("date"))
+        return get_latest_version(versions)
 
     def get_from_url(self, url):
         """

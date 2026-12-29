@@ -4,6 +4,7 @@ Changelog
 Unreleased
 ----------
 
+-  Add :meth:`~ocdsextensionregistry.extension_registry.ExtensionRegistry.get_latest` to look up the latest release by extension ID.
 -  Add support for Python 3.14, 3.15.
 -  Drop support for Python 3.10.
 
